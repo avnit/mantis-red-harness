@@ -1,0 +1,33 @@
+# Run the harness in a locked-down container.
+#
+# The container is deliberately network-restricted by default: the only reason
+# an autonomous security agent needs outbound network is to reach its LLM
+# endpoint, so open only that. Mount the target read-only.
+services:
+  mantis-red:
+    build: .
+    environment:
+      # Pass your LiteLLM model + provider key through from the host env.
+      - MANTIS_RED_MODEL=${MANTIS_RED_MODEL:-anthropic/claude-opus-4-8}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - MANTIS_REPO=/opt/mantis
+    volumes:
+      # The target under assessment, mounted read-only.
+      - type: bind
+        source: ${TARGET_PATH:?set TARGET_PATH to the repo you are authorized to test}
+        target: /target
+        read_only: true
+      # A Mantis checkout (github.com/avnit/mantis), read-only.
+      - type: bind
+        source: ${MANTIS_PATH:?set MANTIS_PATH to a Mantis checkout}
+        target: /opt/mantis
+        read_only: true
+      # Engagement scope + outputs are writable.
+      - ./engagement.yaml:/work/engagement.yaml:ro
+      - ./runs:/work/runs
+    # Drop privileges and capabilities; the harness needs neither.
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    command: ["run", "engagement.yaml"]

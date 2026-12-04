@@ -1,0 +1,43 @@
+# Engagement scope: the harness's root of trust.
+#
+# Copy this to engagement.yaml and fill it in. Nothing scans until this file
+# is present, valid, and in-date. Red-team / security-assessment tooling is
+# only legitimate against targets you own or have WRITTEN permission to test.
+
+# A short identifier for this engagement (used for the runs/<id>/ output dir).
+engagement_id: "example-2026-001"
+
+# Human-readable name of what you are assessing.
+target_name: "my-own-service"
+
+# Absolute path to the code under assessment. Inside the container this is
+# the read-only mount, e.g. /target.
+target_path: "/target"
+
+# Who is attesting that this testing is authorized (a real person).
+authorized_by: "Your Name"
+
+# The basis for authorization: a ticket id, a signed contract reference, or an
+# explicit statement that you own the target. Must be meaningful.
+authorization_ref: "self-owned: I own this repository and authorize testing"
+
+# Engagement window (ISO dates). The harness refuses to run outside it.
+created: "2026-12-04"
+expires: "2026-12-18"
+
+# Optional scope narrowing, relative to target_path, glob syntax.
+# out_of_scope wins over in_scope. Empty in_scope means "everything under the
+# target except out_of_scope".
+in_scope: []
+out_of_scope:
+  - ".git/**"
+  - "node_modules/**"
+  - "**/vendor/**"
+  - "**/*.env"
+  - "**/secrets/**"
+
+# Require an isolated environment (strongly recommended: true).
+isolation_required: true
+
+# Mantis scan depth (1-100).
+max_depth: 30

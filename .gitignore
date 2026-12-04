@@ -1,0 +1,18 @@
+# The real engagement file names a target and an authorization basis; keep it
+# out of version control. Commit engagement.example.yaml instead.
+engagement.yaml
+
+# Run outputs, reports, and the audit log.
+runs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Env / secrets
+.env
+*.key
