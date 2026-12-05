@@ -1,0 +1,26 @@
+# Baked-in demo engagement for the Cloud Run Job.
+#
+# This exists so `gcloud run jobs execute` has a valid, in-date engagement to
+# validate against with no mounted target and no network. The default job
+# command is `check`, which validates authorization + isolation and exits; it
+# does NOT invoke Mantis and reaches no network. The target is the harness's
+# own source, baked into the image at /work, which Avnit owns.
+#
+# For a REAL assessment, do not reuse this file: supply your own engagement.yaml
+# naming the authorized target, and mount/fetch that target + a Mantis checkout.
+engagement_id: "cloudrun-selfcheck"
+target_name: "mantis-red-harness (self)"
+target_path: "/work"
+authorized_by: "Avnit Bambah"
+authorization_ref: "self-owned: I own this repository and authorize testing"
+created: "2026-12-04"
+expires: "2027-06-30"
+in_scope: []
+out_of_scope:
+  - ".git/**"
+  - "node_modules/**"
+  - "**/vendor/**"
+  - "**/*.env"
+  - "**/secrets/**"
+isolation_required: true
+max_depth: 30

@@ -1,0 +1,12 @@
+# Keep the Cloud Build upload context lean and secret-free.
+.git/
+.gitignore
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+runs/
+# Real engagement files and any secrets never go to the build context.
+engagement.yaml
+.env
+*.key
