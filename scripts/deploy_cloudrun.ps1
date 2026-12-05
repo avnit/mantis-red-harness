@@ -6,9 +6,10 @@
 # Prerequisite (one time, interactive):
 #   gcloud auth login abambah@gmail.com
 #
-# Usage:
+# Usage (runs from any directory - source is resolved from this script's
+# location, not the caller's working directory):
 #   pwsh scripts/deploy_cloudrun.ps1
-#   pwsh scripts/deploy_cloudrun.ps1 -Project my-proj -Region us-east1
+#   pwsh C:\path\to\mantis-red-harness\scripts\deploy_cloudrun.ps1 -Region us-east1
 
 param(
   [string]$Project = "saleswebpage",
@@ -18,7 +19,15 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+# Build context = the repo root (parent of this scripts/ dir), resolved from the
+# script's own location. Using an explicit path instead of "." means the deploy
+# works no matter where it is invoked from; "." would otherwise point at the
+# caller's current directory and silently build the wrong source (no Dockerfile
+# there -> gcloud falls back to Buildpacks and the build fails).
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+
 Write-Host "Project: $Project  Region: $Region  Job: $JobName"
+Write-Host "Source:  $RepoRoot"
 
 # 1. Make sure the APIs a source-based Job deploy needs are on.
 gcloud services enable `
@@ -31,7 +40,7 @@ gcloud services enable `
 #    Default command is `check`: validates authorization + isolation against the
 #    baked self-engagement and exits. No network, no Mantis, no target mount.
 gcloud run jobs deploy $JobName `
-  --source . `
+  --source $RepoRoot `
   --project $Project `
   --region $Region `
   --max-retries 0 `
